@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Playbook — CIAL Dun & Bradstreet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #071e2b;
+    --dark:    #0a2d3f;
+    --mid:     #0e3d55;
+    --teal:    #007ea7;
+    --cyan:    #00b4d8;
+    --mint:    #00d4b4;
+    --white:   #f0f6fa;
+    --muted:   #7fb3c8;
+    --dim:     #3a6478;
+    --accent:  #ff6b35;
+    --yellow:  #ffd166;
+    --green:   #06d6a0;
+    --red:     #ef476f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── SLIDES ── */
+  .slides-container {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── BACKGROUND GEOMETRY ── */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 85% 20%, rgba(0,180,216,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 10% 80%, rgba(0,212,180,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* ── GRID LINES ── */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,216,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,216,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 100;
+    background: rgba(10,45,63,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 40px;
+    padding: 12px 24px;
+  }
+
+  .nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 4px 8px;
+    transition: color 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav button:hover { color: var(--cyan); }
+
+  .slide-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 60px;
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  .nav-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dim);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .dot.active {
+    background: var(--cyan);
+    width: 20px;
+    border-radius: 3px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--mid);
+    z-index: 100;
+  }
+
+  .topbar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--cyan), var(--mint));
+    transition: width 0.4s ease;
+  }
+
+  /* ── LABELS ── */
+  .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .label::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--cyan);
+  }
+
+  /* ── HEADINGS ── */
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  h1 span { color: var(--cyan); }
+
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    max-width: 640px;
+  }
+
+  /* ── CARDS ── */
+  .cards {
+    display: grid;
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .cards-2 { grid-template-columns: repeat(2, 1fr); }
+  .cards-3 { grid-template-columns: repeat(3, 1fr); }
+  .cards-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: rgba(14,61,85,0.4);
+    border: 1px solid rgba(0,180,216,0.15);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,180,216,0.4);
+    background: rgba(14,61,85,0.6);
+  }
+
+  .card-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .card p { font-size: 0.875rem; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--mint));
+    margin-bottom: 24px;
+    border-radius: 2px;
+  }
+
+  /* ── HIERARCHY DIAGRAM ── */
+  .hierarchy {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 32px 0;
+    flex-wrap: wrap;
+  }
+
+  .hier-item {
+    background: rgba(14,61,85,0.5);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
+  .hier-item .label-small {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .hier-item .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--white);
+  }
+
+  .hier-arrow {
+    color: var(--dim);
+    font-size: 1.2rem;
+    margin: 0 8px;
+  }
+
+  .hier-item.highlight {
+    border-color: var(--cyan);
+    background: rgba(0,180,216,0.1);
+  }
+
+  .hier-item.highlight .name { color: var(--cyan); }
+
+  /* ── PILL TAGS ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-blue   { border-color: var(--cyan);   color: var(--cyan);   background: rgba(0,180,216,0.08); }
+  .tag-mint   { border-color: var(--mint);   color: var(--mint);   background: rgba(0,212,180,0.08); }
+  .tag-orange { border-color: var(--accent); color: var(--accent); background: rgba(255,107,53,0.08); }
+  .tag-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(255,209,102,0.08); }
+  .tag-green  { border-color: var(--green);  color: var(--green);  background: rgba(6,214,160,0.08); }
+  .tag-red    { border-color: var(--red);    color: var(--red);    background: rgba(239,71,111,0.08); }
+  .tag-dim    { border-color: var(--dim);    color: var(--muted);  background: rgba(58,100,120,0.2); }
+
+  /* ── BIG STAT ── */
+  .big-stat {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    color: var(--cyan);
+    line-height: 1;
+  }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+    font-size: 0.875rem;
+  }
+
+  .data-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--dim);
+    padding: 10px 16px;
+    text-align: left;
+  }
+
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(58,100,120,0.3);
+    color: var(--white);
+  }
+
+  .data-table tr:hover td { background: rgba(0,180,216,0.05); }
+
+  /* ── STATUS BADGES ── */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+
+  .s-backlog  { background: rgba(58,100,120,0.3); color: var(--muted); }
+  .s-backlog::before { background: var(--dim); }
+  .s-todo     { background: rgba(0,180,216,0.1); color: var(--cyan); }
+  .s-todo::before { background: var(--cyan); }
+  .s-progress { background: rgba(255,209,102,0.1); color: var(--yellow); }
+  .s-progress::before { background: var(--yellow); animation: pulse 1.5s infinite; }
+  .s-review   { background: rgba(255,107,53,0.1); color: var(--accent); }
+  .s-review::before { background: var(--accent); }
+  .s-done     { background: rgba(6,214,160,0.1); color: var(--green); }
+  .s-done::before { background: var(--green); }
+  .s-cancelled { background: rgba(239,71,111,0.1); color: var(--red); }
+  .s-cancelled::before { background: var(--red); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── PRIORITY ── */
+  .priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+  }
+
+  .p-urgent { color: var(--red); }
+  .p-high   { color: var(--accent); }
+  .p-medium { color: var(--yellow); }
+  .p-low    { color: var(--muted); }
+
+  /* ── LABEL CHIP (issue labels) ── */
+  .lchip {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  /* ── TWO-COL LAYOUT ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .two-col-wide {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  /* ── COVER SLIDE ── */
+  #slide-cover {
+    background: radial-gradient(ellipse 80% 80% at 50% -10%, rgba(0,126,167,0.25) 0%, transparent 60%);
+  }
+
+  .cover-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cover-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 40px;
+    height: 1px;
+    background: var(--dim);
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+    border-left: 2px solid var(--dim);
+    padding-left: 12px;
+  }
+
+  .meta-item span { color: var(--muted); }
+
+  /* ── SECTION NUMBER ── */
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(4rem, 10vw, 9rem);
+    color: rgba(0,180,216,0.06);
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    line-height: 1;
+    pointer-events: none;
+    z-index: 0;
+    font-weight: 700;
+  }
+
+  /* ── CYCLE TIMELINE ── */
+  .timeline {
+    display: flex;
+    gap: 0;
+    margin-top: 32px;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--cyan), var(--mint));
+  }
+
+  .tl-item {
+    flex: 1;
+    padding-top: 48px;
+    position: relative;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .tl-dot {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    background: var(--navy);
+    z-index: 2;
+  }
+
+  .tl-dot.filled { background: var(--cyan); }
+
+  .tl-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .tl-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  /* ── FIBONACCI ── */
+  .fib-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .fib-item {
+    background: rgba(14,61,85,0.5);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+    min-width: 60px;
+  }
+
+  .fib-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--cyan);
+    line-height: 1;
+  }
+
+  .fib-desc {
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+
+  /* ── SLA TABLE ── */
+  .sla-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid rgba(58,100,120,0.3);
+    padding: 14px 0;
+    align-items: center;
+  }
+
+  .sla-row.header {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    border-bottom: 1px solid var(--dim);
+  }
+
+  /* ── SHORTCUT TABLE ── */
+  .shortcuts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .sc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(14,61,85,0.3);
+    border-radius: 8px;
+    border: 1px solid rgba(58,100,120,0.3);
+  }
+
+  .sc-desc { font-size: 0.85rem; color: var(--muted); }
+
+  .sc-keys {
+    display: flex;
+    gap: 4px;
+  }
+
+  kbd {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.3);
+    border-radius: 4px;
+    padding: 3px 7px;
+    color: var(--cyan);
+  }
+
+  /* ── INTEGRATION GRID ── */
+  .int-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .int-card {
+    background: rgba(14,61,85,0.35);
+    border: 1px solid rgba(0,180,216,0.15);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .int-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .int-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .int-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── TRIAGE INBOX ── */
+  .triage-inbox {
+    background: rgba(7,30,43,0.8);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+
+  .inbox-header {
+    background: rgba(14,61,85,0.6);
+    padding: 12px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid rgba(0,180,216,0.15);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .inbox-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(58,100,120,0.2);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+  }
+
+  .inbox-item:hover { background: rgba(0,180,216,0.04); }
+
+  .inbox-item:last-child { border-bottom: none; }
+
+  .inbox-from {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .inbox-title { flex: 1; color: var(--white); }
+
+  /* ── SCROLLABLE CONTENT ── */
+  .scroll-content {
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+    padding-right: 8px;
+  }
+
+  .scroll-content::-webkit-scrollbar { width: 4px; }
+  .scroll-content::-webkit-scrollbar-track { background: transparent; }
+  .scroll-content::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+  /* ── PRINT PLACEHOLDER ── */
+  .screenshot-placeholder {
+    background: rgba(14,61,85,0.3);
+    border: 1px dashed rgba(0,180,216,0.3);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.8rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .screenshot-placeholder .ph-icon { font-size: 2rem; margin-bottom: 8px; }
+
+  /* ── LOGO ── */
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--teal), var(--mint));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--navy);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .logo-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+  }
+
+  /* ── ISSUE MOCKUP ── */
+  .issue-mockup {
+    background: rgba(7,30,43,0.9);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.85rem;
+  }
+
+  .issue-titlebar {
+    background: rgba(14,61,85,0.6);
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(0,180,216,0.15);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .issue-id {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+  }
+
+  .issue-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .issue-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+  }
+
+  .issue-key {
+    color: var(--dim);
+    width: 80px;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+  }
+
+  /* ANIMATIONS */
+  .slide.active .anim-up {
+    animation: slideUp 0.5s ease forwards;
+  }
+
+  .anim-up { opacity: 0; transform: translateY(20px); }
+
+  @keyframes slideUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .anim-delay-1 { animation-delay: 0.1s; }
+  .anim-delay-2 { animation-delay: 0.2s; }
+  .anim-delay-3 { animation-delay: 0.3s; }
+  .anim-delay-4 { animation-delay: 0.4s; }
+  .anim-delay-5 { animation-delay: 0.5s; }
+  .anim-delay-6 { animation-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-fill" id="progress"></div></div>
+
+<div class="slides-container" id="slides">
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 01 — COVER
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide active" id="slide-cover">
+    <div class="grid-bg"></div>
+    <div class="logo-mark anim-up">
+      <div class="logo-icon">C</div>
+      <div class="logo-text">CIAL Dun & Bradstreet<br><span style="color:var(--dim)">Engineering Team</span></div>
+    </div>
+    <div class="cover-eyebrow anim-up anim-delay-1">LINEAR PLAYBOOK</div>
+    <h1 class="anim-up anim-delay-2">How we use<br><span>Linear</span> here<br>at CIAL D&B</h1>
+    <p class="anim-up anim-delay-3">Best practices, conventions and workflows — from roadmap to issues, from cycles to triage.</p>
+    <div class="cover-meta anim-up anim-delay-4">
+      <div class="meta-item"><span>Team</span><br>Engineering LATAM</div>
+      <div class="meta-item"><span>Version</span><br>1.0 · 2026</div>
+      <div class="meta-item"><span>Audience</span><br>Entire tech team</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 02 — HIERARCHY
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-hier">
+    <div class="grid-bg"></div>
+    <div class="section-num">02</div>
+    <div class="label anim-up">Core Concepts</div>
+    <h2 class="anim-up anim-delay-1">The Linear Hierarchy</h2>
+    <p class="anim-up anim-delay-2">Everything in Linear is organized in layers. Understanding this hierarchy is step zero to using the tool well.</p>
+
+    <div class="hierarchy anim-up anim-delay-3">
+      <div class="hier-item">
+        <div class="label-small">Top</div>
+        <div class="name">Workspace</div>
+      </div>
+      <div class="hier-arrow">→</div>
+      <div class="hier-item">
+        <div class="label-small">Grouper</div>
+        <div class="name">Teams</div>
+      </div>
+      <div class="hier-arrow">→</div>
+      <div class="hier-item highlight">
+        <div class="label-small">Strategic</div>
+        <div class="name">Initiatives</div>
+      </div>
+      <div class="hier-arrow">→</div>
+      <div class="hier-item highlight">
+        <div class="label-small">Tactical</div>
+        <div class="name">Projects</div>
+      </div>
+      <div class="hier-arrow">→</div>
+      <div class="hier-item">
+        <div class="label-small">Operational</div>
+        <div class="name">Issues</div>
+      </div>
+      <div class="hier-arrow">→</div>
+      <div class="hier-item">
+        <div class="label-small">Detail</div>
+        <div class="name">Sub-issues</div>
+      </div>
+    </div>
+
+    <div class="cards cards-3 anim-up anim-delay-4" style="margin-top:24px;">
+      <div class="card">
+        <div class="card-num">Initiatives</div>
+        <h3>Strategic Vision</h3>
+        <p>Large product or business goals. Groups multiple projects. Defines the <em>why</em>.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">Projects</div>
+        <h3>Concrete Deliverables</h3>
+        <p>Unit of work with start, end and milestones. Defines the <em>what</em> and <em>when</em>.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">Issues</div>
+        <h3>Day-to-Day Work</h3>
+        <p>Technical tasks, bugs, improvements. The level where code happens. Defines the <em>how</em>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 03 — INITIATIVES
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-initiatives">
+    <div class="grid-bg"></div>
+    <div class="section-num">03</div>
+    <div class="two-col">
+      <div>
+        <div class="label anim-up">Strategic Level</div>
+        <h2 class="anim-up anim-delay-1">Initiatives</h2>
+        <div class="divider anim-up anim-delay-2"></div>
+        <p class="anim-up anim-delay-2">Initiatives represent <strong style="color:var(--white)">major strategic bets</strong> for the product. They group related projects and provide context for <em>why</em> that work exists.</p>
+
+        <div class="tags anim-up anim-delay-3">
+          <span class="tag tag-blue">Created by: PM / Tech Lead</span>
+          <span class="tag tag-mint">Duration: weeks to months</span>
+          <span class="tag tag-dim">Level: Workspace</span>
+        </div>
+
+        <div class="cards cards-2 anim-up anim-delay-4" style="margin-top:24px; gap:12px;">
+          <div class="card">
+            <h3>✅ Use an initiative when...</h3>
+            <p>There are multiple projects with a common goal. E.g.: "Migration to new stack" or "Mexico market launch".</p>
+          </div>
+          <div class="card">
+            <h3>❌ Do not use when...</h3>
+            <p>It's just a single isolated task or feature. Initiatives are macro — don't create one for every PR.</p>
+          </div>
+        </div>
+      </div>
+      <div class="anim-up anim-delay-3">
+        <div class="screenshot-placeholder">
+          <div class="ph-icon">🎯</div>
+          <div>Add a screenshot here<br>of the Initiatives screen<br>from your workspace</div>
+        </div>
+        <div style="margin-top:16px; padding:16px; background:rgba(14,61,85,0.3); border-radius:8px; border-left: 3px solid var(--cyan);">
+          <p style="font-size:0.8rem; color:var(--muted);">💡 <strong style="color:var(--white)">Status Updates</strong> — inside each initiative, publish regular progress updates to keep stakeholders aligned without meetings.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 04 — PROJECTS + MILESTONES
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-projects">
+    <div class="grid-bg"></div>
+    <div class="section-num">04</div>
+    <div class="label anim-up">Roadmap in Detail</div>
+    <h2 class="anim-up anim-delay-1">Projects & Milestones</h2>
+    <p class="anim-up anim-delay-2">Projects are the delivery units of the roadmap. Milestones are the <strong style="color:var(--white)">internal checkpoints</strong> that ensure we get there.</p>
+
+    <div class="cards cards-4 anim-up anim-delay-3" style="margin-top:24px;">
+      <div class="card">
+        <div class="card-num">01</div>
+        <h3>Lead & Members</h3>
+        <p>Define an owner for the project and the members involved.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">02</div>
+        <h3>Datas & Status</h3>
+        <p>Start date, target date and status: On Track / At Risk / Off Track.</p>
+      </div>
+      <div class="card">
+        <div class="card-num" style="color:var(--mint)">03 ★</div>
+        <h3 style="color:var(--mint)">Milestones</h3>
+        <p>Delivery milestones <em>within</em> the project. E.g.: "Design approved", "API integrated", "Go Live".</p>
+      </div>
+      <div class="card">
+        <div class="card-num">04</div>
+        <h3>Initiative Link</h3>
+        <p>Link the project to the corresponding strategic initiative.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px; display:flex; gap:16px; align-items:stretch;" class="anim-up anim-delay-4">
+      <div style="flex:1; padding:18px; background:rgba(14,61,85,0.3); border-radius:10px; border:1px solid rgba(0,212,180,0.2);">
+        <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--mint); letter-spacing:0.1em; margin-bottom:10px;">MILESTONE EXAMPLE</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px; font-size:0.82rem;">
+            <span style="color:var(--green);">●</span> Design System aprovado <span style="font-family:'Space Mono',monospace; font-size:10px; color:var(--dim); margin-left:auto;">Jan 15</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:0.82rem;">
+            <span style="color:var(--yellow);">●</span> API v2 integrated <span style="font-family:'Space Mono',monospace; font-size:10px; color:var(--dim); margin-left:auto;">Feb 10</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:0.82rem;">
+            <span style="color:var(--dim);">○</span> QA & Staging <span style="font-family:'Space Mono',monospace; font-size:10px; color:var(--dim); margin-left:auto;">Feb 28</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:0.82rem;">
+            <span style="color:var(--dim);">○</span> 🚀 Go Live <span style="font-family:'Space Mono',monospace; font-size:10px; color:var(--dim); margin-left:auto;">Mar 15</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1; padding:18px; background:rgba(14,61,85,0.3); border-radius:10px; border:1px solid rgba(0,180,216,0.15);">
+        <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--cyan); letter-spacing:0.1em; margin-bottom:10px;">PROJECT → INITIATIVE</div>
+        <p style="font-size:0.82rem; color:var(--muted); line-height:1.6;">
+          Every project must be linked to an Initiative. This ensures the Roadmap reflects strategic objectives and makes it easy to visualize progress at the executive level.
+        </p>
+        <div style="margin-top:12px; display:flex; align-items:center; gap:8px; font-size:0.8rem;">
+          <span style="background:rgba(0,180,216,0.1); padding:3px 8px; border-radius:4px; font-family:'Space Mono',monospace; font-size:10px; color:var(--cyan);">Projeto</span>
+          <span style="color:var(--dim);">→</span>
+          <span style="background:rgba(0,212,180,0.1); padding:3px 8px; border-radius:4px; font-family:'Space Mono',monospace; font-size:10px; color:var(--mint);">Initiative</span>
+          <span style="color:var(--dim);">→</span>
+          <span style="background:rgba(255,209,102,0.1); padding:3px 8px; border-radius:4px; font-family:'Space Mono',monospace; font-size:10px; color:var(--yellow);">Roadmap</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 05 — ISSUES
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-issues">
+    <div class="grid-bg"></div>
+    <div class="section-num">05</div>
+    <div class="two-col-wide">
+      <div>
+        <div class="label anim-up">Operational Level</div>
+        <h2 class="anim-up anim-delay-1">Issues</h2>
+        <p class="anim-up anim-delay-2">The issue is the atomic unit of work in Linear. Every technical task, bug or improvement should be a well-filled issue.</p>
+
+        <div class="anim-up anim-delay-3" style="margin-top:24px;">
+          <div class="issue-mockup">
+            <div class="issue-titlebar">
+              <span class="issue-id">ENG-247</span>
+              Implement SSO authentication in the client portal
+            </div>
+            <div class="issue-body">
+              <div class="issue-row">
+                <span class="issue-key">Status</span>
+                <span class="status s-progress">In Progress</span>
+              </div>
+              <div class="issue-row">
+                <span class="issue-key">Priority</span>
+                <span class="priority p-high">▲ High</span>
+              </div>
+              <div class="issue-row">
+                <span class="issue-key">Estimate</span>
+                <span style="font-family:'Space Mono',monospace; font-size:12px; color:var(--cyan);">5 pts</span>
+              </div>
+              <div class="issue-row">
+                <span class="issue-key">Labels</span>
+                <span class="lchip" style="background:rgba(0,180,216,0.15); color:var(--cyan);">ACL</span>&nbsp;
+                <span class="lchip" style="background:rgba(6,214,160,0.15); color:var(--green);">Feature</span>
+              </div>
+              <div class="issue-row">
+                <span class="issue-key">Project</span>
+                <span style="color:var(--muted); font-size:0.8rem;">Portal v2.0</span>
+              </div>
+              <div class="issue-row">
+                <span class="issue-key">Sub-issues</span>
+                <span style="color:var(--muted); font-size:0.8rem;">3 / 5 completed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up anim-delay-3">
+        <div style="margin-bottom:16px; padding: 16px 20px; background:rgba(14,61,85,0.4); border-radius:10px; border-left:3px solid var(--cyan);">
+          <h3 style="font-size:0.85rem; margin-bottom:6px;">📋 Anatomy of a good issue</h3>
+          <div style="font-size:0.8rem; color:var(--muted); display:flex; flex-direction:column; gap:6px; margin-top:10px;">
+            <div><span style="color:var(--cyan);">→</span> Clear and actionable title</div>
+            <div><span style="color:var(--cyan);">→</span> Description with context and acceptance criteria</div>
+            <div><span style="color:var(--cyan);">→</span> Priority, Estimate, and Label defined</div>
+            <div><span style="color:var(--cyan);">→</span> Linked to a Project</div>
+            <div><span style="color:var(--cyan);">→</span> Assignee defined (if already in progress)</div>
+          </div>
+        </div>
+
+        <div style="padding: 16px 20px; background:rgba(14,61,85,0.4); border-radius:10px; border-left:3px solid var(--yellow);">
+          <h3 style="font-size:0.85rem; margin-bottom:6px; color:var(--yellow);">Sub-issues & Hierarchy</h3>
+          <div style="font-size:0.8rem; color:var(--muted); line-height:1.6;">
+            An issue can have sub-issues, which in turn can have their own sub-issues. Use this to break complex work into traceable parts.
+          </div>
+          <div style="margin-top:10px; font-family:'Space Mono',monospace; font-size:10px; color:var(--dim);">
+            Issue<br>
+            &nbsp;&nbsp;└─ Sub-issue<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ Sub-sub-issue
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 06 — LABELS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-labels">
+    <div class="grid-bg"></div>
+    <div class="section-num">06</div>
+    <div class="label anim-up">Categorization</div>
+    <h2 class="anim-up anim-delay-1">Labels — Convetion CIAL D&B</h2>
+    <p class="anim-up anim-delay-2">Labels are our visual language for categorizing issues. Use only the labels below — avoid creating new ones without team alignment.</p>
+
+    <div class="cards cards-3 anim-up anim-delay-3" style="margin-top:28px; gap:14px;">
+      <div class="card" style="border-color:rgba(239,71,111,0.3);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <span class="lchip" style="background:rgba(239,71,111,0.2); color:var(--red);">🐛 Bug</span>
+        </div>
+        <h3>Bugs</h3>
+        <p>Unexpected behavior in production or staging. Required: priority + estimate + assignee at creation.</p>
+        <div class="tags" style="margin-top:12px;">
+          <span class="tag tag-red">High priority by default</span>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(0,180,216,0.3);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <span class="lchip" style="background:rgba(0,180,216,0.2); color:var(--cyan);">🧪 Test</span>
+        </div>
+        <h3>Testes</h3>
+        <p>Issues related to creating, fixing, or automating tests. Unit, integration, E2E.</p>
+        <div class="tags" style="margin-top:12px;">
+          <span class="tag tag-blue">QA · Automação</span>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(0,212,180,0.3);">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint);">Design System</span>
+          <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint);">Workflow</span>
+          <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint);">ACL</span>
+        </div>
+        <h3>Product Categories</h3>
+        <p>Labels by product domain/module. Facilitates filtering by area and visibility by squads.</p>
+        <div class="tags" style="margin-top:12px;">
+          <span class="tag tag-mint">Add as the product grows</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; padding:16px 20px; background:rgba(255,107,53,0.08); border-radius:8px; border:1px solid rgba(255,107,53,0.2);" class="anim-up anim-delay-4">
+      <p style="font-size:0.85rem; color:var(--muted);">⚠️ <strong style="color:var(--white)">Golden rule:</strong> every Bug issue must have at least <span style="color:var(--accent)">Priority</span>, <span style="color:var(--accent)">Estimate</span> e <span style="color:var(--accent)">Assignee</span> defined before leaving Triage.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 07 — STATUS & WORKFLOW
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-status">
+    <div class="grid-bg"></div>
+    <div class="section-num">07</div>
+    <div class="label anim-up">Workflow</div>
+    <h2 class="anim-up anim-delay-1">Status & Workflow</h2>
+    <p class="anim-up anim-delay-2">The workflow defines the lifecycle of an issue. Respecting statuses ensures traceability and real visibility of progress.</p>
+
+    <div style="margin-top:32px;" class="anim-up anim-delay-3">
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot filled"></div>
+          <div class="tl-label">STATUS 1</div>
+          <div class="tl-title"><span class="status s-backlog">Backlog</span></div>
+          <p style="font-size:0.75rem; color:var(--dim); margin-top:8px; text-align:center;">Discovered, not yet prioritized</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot filled"></div>
+          <div class="tl-label">STATUS 2</div>
+          <div class="tl-title"><span class="status s-todo">Todo</span></div>
+          <p style="font-size:0.75rem; color:var(--dim); margin-top:8px; text-align:center;">Prioritized, waiting to start</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot filled"></div>
+          <div class="tl-label">STATUS 3</div>
+          <div class="tl-title"><span class="status s-progress">In Progress</span></div>
+          <p style="font-size:0.75rem; color:var(--dim); margin-top:8px; text-align:center;">Under active development</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-label">STATUS 4</div>
+          <div class="tl-title"><span class="status s-review">In Review</span></div>
+          <p style="font-size:0.75rem; color:var(--dim); margin-top:8px; text-align:center;">PR open, awaiting review</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-label">STATUS 5</div>
+          <div class="tl-title"><span class="status s-done">Done</span></div>
+          <p style="font-size:0.75rem; color:var(--dim); margin-top:8px; text-align:center;">Merged and in production</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--red)"></div>
+          <div class="tl-label">STATUS 6</div>
+          <div class="tl-title"><span class="status s-cancelled">Cancelled</span></div>
+          <p style="font-size:0.75rem; color:var(--dim); margin-top:8px; text-align:center;">Discarded (always with a comment)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards cards-2 anim-up anim-delay-4" style="margin-top:24px; gap:12px;">
+      <div class="card" style="padding:16px;">
+        <h3 style="font-size:0.85rem;">🤖 GitHub Automation</h3>
+        <p style="font-size:0.8rem; margin-top:6px;">When opening a PR with the issue reference (ex: <code style="color:var(--cyan); font-family:'Space Mono',monospace; font-size:11px;">ENG-247</code>), the status automatically changes to <span class="status s-review" style="font-size:11px;">In Review</span>. On merge, it moves to <span class="status s-done" style="font-size:11px;">Done</span>.</p>
+      </div>
+      <div class="card" style="padding:16px;">
+        <h3 style="font-size:0.85rem; color:var(--yellow);">⚠️ Cancelled Rule</h3>
+        <p style="font-size:0.8rem; margin-top:6px;">Never cancel an issue silently. Add a comment explaining <em>why</em> it was discarded. This keeps history and prevents future rework.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 08 — TRIAGE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-triage">
+    <div class="grid-bg"></div>
+    <div class="section-num">08</div>
+    <div class="two-col">
+      <div>
+        <div class="label anim-up">Team Protection</div>
+        <h2 class="anim-up anim-delay-1">Triage</h2>
+        <div class="divider anim-up anim-delay-2"></div>
+        <p class="anim-up anim-delay-2">Triage is the team's <strong style="color:var(--white)">protection layer</strong> against external interruptions. Every issue created via integration (Slack, Sentry, etc.) lands in Triage first — it only enters the backlog after validation.</p>
+
+        <div style="margin-top:24px; display:flex; flex-direction:column; gap:10px;" class="anim-up anim-delay-3">
+          <div style="display:flex; align-items:center; gap:12px; padding:12px 16px; background:rgba(14,61,85,0.4); border-radius:8px;">
+            <span style="color:var(--cyan); font-size:1.2rem;">📥</span>
+            <div>
+              <div style="font-size:0.85rem; font-weight:600;">Issue arrives in Triage</div>
+              <div style="font-size:0.75rem; color:var(--dim);">Via Slack, Sentry, Intercom, or another team</div>
+            </div>
+          </div>
+          <div style="text-align:center; color:var(--dim);">↓</div>
+          <div style="display:flex; align-items:center; gap:12px; padding:12px 16px; background:rgba(14,61,85,0.4); border-radius:8px;">
+            <span style="font-size:1.2rem;">🔍</span>
+            <div>
+              <div style="font-size:0.85rem; font-weight:600;">Tech Lead / Owner reviews</div>
+              <div style="font-size:0.75rem; color:var(--dim);">Validates if it is legitimate and urgent</div>
+            </div>
+          </div>
+          <div style="text-align:center; color:var(--dim);">↓</div>
+          <div style="display:flex; gap:12px;">
+            <div style="flex:1; display:flex; align-items:center; gap:8px; padding:12px 16px; background:rgba(6,214,160,0.08); border:1px solid rgba(6,214,160,0.2); border-radius:8px;">
+              <span>✅</span>
+              <div style="font-size:0.8rem;"><strong style="color:var(--green)">Accepted</strong><br><span style="color:var(--dim);">→ Backlog + labels + estimate</span></div>
+            </div>
+            <div style="flex:1; display:flex; align-items:center; gap:8px; padding:12px 16px; background:rgba(239,71,111,0.08); border:1px solid rgba(239,71,111,0.2); border-radius:8px;">
+              <span>❌</span>
+              <div style="font-size:0.8rem;"><strong style="color:var(--red)">Rejected</strong><br><span style="color:var(--dim);">→ Cancelled with reason</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up anim-delay-3">
+        <div class="triage-inbox">
+          <div class="inbox-header">📬 TRIAGE INBOX <span style="margin-left:auto; background:rgba(255,107,53,0.2); color:var(--accent); padding:2px 8px; border-radius:10px;">4 pending</span></div>
+          <div class="inbox-item">
+            <div class="inbox-from">Sentry</div>
+            <div class="inbox-title">NullPointerException in checkout flow</div>
+            <span class="tag tag-red" style="font-size:10px; flex-shrink:0;">Urgent</span>
+          </div>
+          <div class="inbox-item">
+            <div class="inbox-from">Slack</div>
+            <div class="inbox-title">Client reports broken login on mobile</div>
+            <span class="tag tag-orange" style="font-size:10px; flex-shrink:0;">High</span>
+          </div>
+          <div class="inbox-item">
+            <div class="inbox-from">Squad B</div>
+            <div class="inbox-title">Request consolidated report endpoint</div>
+            <span class="tag tag-dim" style="font-size:10px; flex-shrink:0;">Medium</span>
+          </div>
+          <div class="inbox-item">
+            <div class="inbox-from">Intercom</div>
+            <div class="inbox-title">User cannot export PDF</div>
+            <span class="tag tag-dim" style="font-size:10px; flex-shrink:0;">Low</span>
+          </div>
+        </div>
+        <div style="margin-top:16px; padding:14px; background:rgba(14,61,85,0.3); border-radius:8px; border-left:3px solid var(--accent);">
+          <p style="font-size:0.8rem; color:var(--muted);">🔒 <strong style="color:var(--white)">Triage is a firewall.</strong> Without it, anyone can insert work directly into the team's sprint. With it, the team controls what enters and when.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 09 — ESTIMATES (FIBONACCI)
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-estimates">
+    <div class="grid-bg"></div>
+    <div class="section-num">09</div>
+    <div class="label anim-up">Story Points</div>
+    <h2 class="anim-up anim-delay-1">Estimates with Fibonacci</h2>
+    <p class="anim-up anim-delay-2">We use Fibonacci to estimate effort — not time. The larger the number, the greater the uncertainty. If an issue feels like a 13 or 21, it should probably be broken into sub-issues.</p>
+
+    <div class="fib-row anim-up anim-delay-3">
+      <div class="fib-item">
+        <div class="fib-num">1</div>
+        <div class="fib-desc">Trivial<br>~1h</div>
+      </div>
+      <div class="fib-item">
+        <div class="fib-num">2</div>
+        <div class="fib-desc">Simple<br>~2-3h</div>
+      </div>
+      <div class="fib-item" style="border-color:rgba(0,180,216,0.4); background:rgba(0,180,216,0.08);">
+        <div class="fib-num">3</div>
+        <div class="fib-desc">Small<br>~half day</div>
+      </div>
+      <div class="fib-item" style="border-color:rgba(0,180,216,0.4); background:rgba(0,180,216,0.08);">
+        <div class="fib-num">5</div>
+        <div class="fib-desc">Medium<br>~1 day</div>
+      </div>
+      <div class="fib-item" style="border-color:rgba(255,209,102,0.4); background:rgba(255,209,102,0.08);">
+        <div class="fib-num" style="color:var(--yellow)">8</div>
+        <div class="fib-desc">Large<br>~2 days</div>
+      </div>
+      <div class="fib-item" style="border-color:rgba(255,107,53,0.4); background:rgba(255,107,53,0.08);">
+        <div class="fib-num" style="color:var(--accent)">13</div>
+        <div class="fib-desc" style="color:var(--accent)">Break it!<br>~3+ days</div>
+      </div>
+      <div class="fib-item" style="border-color:rgba(239,71,111,0.4); background:rgba(239,71,111,0.08);">
+        <div class="fib-num" style="color:var(--red)">21</div>
+        <div class="fib-desc" style="color:var(--red)">Epic<br>Refactor!</div>
+      </div>
+    </div>
+
+    <div class="cards cards-3 anim-up anim-delay-4" style="margin-top:24px; gap:14px;">
+      <div class="card" style="padding:16px;">
+        <h3 style="font-size:0.85rem; color:var(--green);">✅ Boas práticas</h3>
+        <p style="font-size:0.8rem; margin-top:6px;">Estimate as a group (planning poker). Discuss divergences. Focus on <em>relative effort</em>, not absolute hours.</p>
+      </div>
+      <div class="card" style="padding:16px;">
+        <h3 style="font-size:0.85rem;">🔀 Sub-issues have points</h3>
+        <p style="font-size:0.8rem; margin-top:6px;">Each sub-issue has its own estimate. The parent issue total is the sum of sub-issues — Linear calculates this automatically.</p>
+      </div>
+      <div class="card" style="padding:16px;">
+        <h3 style="font-size:0.85rem; color:var(--yellow);">⚠️ 13+ points = alert</h3>
+        <p style="font-size:0.8rem; margin-top:6px;">Issues with 13 or more points should be discussed: either break into smaller sub-issues or create a dedicated project.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 10 — CYCLES
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-cycles">
+    <div class="grid-bg"></div>
+    <div class="section-num">10</div>
+    <div class="label anim-up">Sprints in Linear</div>
+    <h2 class="anim-up anim-delay-1">Cycles — 2 Weeks</h2>
+    <p class="anim-up anim-delay-2">Cycles are our sprints. Each cycle lasts <strong style="color:var(--white)">2 weeks</strong> and represents the team's commitment to a set of issues. What doesn't finish can be carried over to the next cycle.</p>
+
+    <div class="cards cards-4 anim-up anim-delay-3" style="margin-top:28px; gap:12px;">
+      <div class="card" style="padding:18px; border-color:rgba(0,180,216,0.3);">
+        <div style="font-size:1.4rem; margin-bottom:8px;">📋</div>
+        <h3 style="font-size:0.85rem;">Planning</h3>
+        <p style="font-size:0.78rem;">Cycle Begins. Team review backlog, select issues, estimate and plan capacity.</p>
+        <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--cyan); margin-top:8px;">DAY 1</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div style="font-size:1.4rem; margin-bottom:8px;">⚡</div>
+        <h3 style="font-size:0.85rem;">Execução</h3>
+        <p style="font-size:0.78rem;">Issues in progress. Short daily syncs. Blockers raised immediately — don't let them pile up.</p>
+        <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-top:8px;">DAYS 2 – 9</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div style="font-size:1.4rem; margin-bottom:8px;">🔍</div>
+        <h3 style="font-size:0.85rem;">Review</h3>
+        <p style="font-size:0.78rem;">Demo of what was delivered. Stakeholder feedback. Acceptance criteria check.</p>
+        <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-top:8px;">DAY 9</div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div style="font-size:1.4rem; margin-bottom:8px;">🔄</div>
+        <h3 style="font-size:0.85rem;">Retro & Carryover</h3>
+        <p style="font-size:0.78rem;">What didn't finish: carry with flag. Quick retrospective. Start of next planning.</p>
+        <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-top:8px;">DAY 10</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; display:flex; gap:14px;" class="anim-up anim-delay-4">
+      <div style="flex:1; padding:14px 18px; background:rgba(14,61,85,0.35); border-radius:8px; border-left:3px solid var(--mint);">
+        <p style="font-size:0.82rem; color:var(--muted);">🔁 <strong style="color:var(--white)">Carryover:</strong> unfinished issues automatically appear as candidates for the next cycle. Reassess: does it still make sense? Did the priority change?</p>
+      </div>
+      <div style="flex:1; padding:14px 18px; background:rgba(14,61,85,0.35); border-radius:8px; border-left:3px solid var(--cyan);">
+        <p style="font-size:0.82rem; color:var(--muted);">📊 <strong style="color:var(--white)">Velocity:</strong> Linear automatically calculates team velocity in story points per cycle. Use this in planning to calibrate what fits.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 11 — INCIDENT SLA
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-sla">
+    <div class="grid-bg"></div>
+    <div class="section-num">11</div>
+    <div class="label anim-up" style="color:var(--red)">Incident Response</div>
+    <h2 class="anim-up anim-delay-1">Incident SLA <span style="font-size:0.6em; color:var(--accent)">⚠ proposed</span></h2>
+    <p class="anim-up anim-delay-2">SLA in Linear applies <strong style="color:var(--white)">exclusively to incidents</strong>. Regular product issues have no SLA — they are prioritized via cycle. The model below is a <strong style="color:var(--accent)">proposed adoption</strong> for the team.</p>
+
+    <div class="anim-up anim-delay-3" style="margin-top:24px;">
+      <div class="sla-row header">
+        <div>Severity</div>
+        <div>Definition</div>
+        <div>Ack Time</div>
+        <div>Resolution Time</div>
+      </div>
+      <div class="sla-row">
+        <div><span class="tag tag-red">SEV-1 P0</span></div>
+        <div style="font-size:0.82rem; color:var(--muted);">System down or critical data loss</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--red);">15 min</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--red);">2 horas</div>
+      </div>
+      <div class="sla-row">
+        <div><span class="tag tag-orange">SEV-2 P1</span></div>
+        <div style="font-size:0.82rem; color:var(--muted);">Critical feature degraded, workaround possible</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--accent);">1 hora</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--accent);">8 horas</div>
+      </div>
+      <div class="sla-row">
+        <div><span class="tag tag-yellow">SEV-3 P2</span></div>
+        <div style="font-size:0.82rem; color:var(--muted);">Visible bug with partial user impact</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--yellow);">4 horas</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--yellow);">2 business days</div>
+      </div>
+      <div class="sla-row">
+        <div><span class="tag tag-dim">SEV-4 P3</span></div>
+        <div style="font-size:0.82rem; color:var(--muted);">Low impact, cosmetic, or edge case</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--muted);">1 business day</div>
+        <div style="font-family:'Space Mono',monospace; font-size:12px; color:var(--muted);">Next cycle</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; padding:14px 18px; background:rgba(255,107,53,0.07); border-radius:8px; border:1px solid rgba(255,107,53,0.2);" class="anim-up anim-delay-4">
+      <p style="font-size:0.82rem; color:var(--muted);">📌 <strong style="color:var(--white)">In Linear:</strong> SEV-1/2 incidents enter as issues with label <span class="lchip" style="background:rgba(239,71,111,0.2); color:var(--red); font-size:11px;">🐛 Bug</span> + priority <span class="priority p-urgent" style="font-size:12px;">▲▲ Urgent</span>, bypass Triage and go directly to <span class="status s-progress" style="font-size:11px;">In Progress</span> of the active cycle.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 12 — INTEGRATIONS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-integrations">
+    <div class="grid-bg"></div>
+    <div class="section-num">12</div>
+    <div class="label anim-up">Ecosystem</div>
+    <h2 class="anim-up anim-delay-1">Active Integrations</h2>
+    <p class="anim-up anim-delay-2">Linear integrates with our development stack, automating issue updates and reducing manual work.</p>
+
+    <div class="int-grid anim-up anim-delay-3">
+      <div class="int-card">
+        <div class="int-icon">🐙</div>
+        <div class="int-name">GitHub</div>
+        <div class="int-desc">Links branches and PRs to issues. Automatically changes status: PR opened → <span class="status s-review" style="font-size:10px;">In Review</span>, PR merged → <span class="status s-done" style="font-size:10px;">Done</span>.</div>
+        <div class="tags" style="margin-top:6px;"><span class="tag tag-blue" style="font-size:10px;">Auto-status</span></div>
+      </div>
+      <div class="int-card">
+        <div class="int-icon">💬</div>
+        <div class="int-name">Slack</div>
+        <div class="int-desc">Status change notifications, mentions and comments. Create issues directly from Slack messages via <code style="font-size:11px; color:var(--cyan);">/linear</code> or message shortcut.</div>
+        <div class="tags" style="margin-top:6px;"><span class="tag tag-mint" style="font-size:10px;">Triage via Slack</span></div>
+      </div>
+      <div class="int-card">
+        <div class="int-icon">🔥</div>
+        <div class="int-name">Sentry</div>
+        <div class="int-desc">Sentry errors automatically become issues in the Linear Triage. Includes stack trace and error context directly in the issue description.</div>
+        <div class="tags" style="margin-top:6px;"><span class="tag tag-red" style="font-size:10px;">Auto-triage bugs</span></div>
+      </div>
+      <div class="int-card">
+        <div class="int-icon">🎨</div>
+        <div class="int-name">Figma</div>
+        <div class="int-desc">Embed Figma frames and prototypes directly in the issue description. Designers link specs and devs have centralized visual context.</div>
+        <div class="tags" style="margin-top:6px;"><span class="tag tag-yellow" style="font-size:10px;">Design → Issue</span></div>
+      </div>
+      <div class="int-card" style="border-color:rgba(0,212,180,0.2);">
+        <div class="int-icon">🔗</div>
+        <div class="int-name">Linear API / MCP</div>
+        <div class="int-desc">REST API and MCP server for custom automations. PMs can create issues and initiative updates via AI tools like Cursor or Claude.</div>
+        <div class="tags" style="margin-top:6px;"><span class="tag tag-mint" style="font-size:10px;">Advanced automation</span></div>
+      </div>
+      <div class="int-card" style="border-color:rgba(58,100,120,0.3); opacity:0.6;">
+        <div class="int-icon">➕</div>
+        <div class="int-name">Others</div>
+        <div class="int-desc">Intercom, PagerDuty, Zapier and 100+ more integrations available. Check Linear documentation to enable.</div>
+        <div class="tags" style="margin-top:6px;"><span class="tag tag-dim" style="font-size:10px;">To configure</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 13 — SHORTCUTS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-shortcuts">
+    <div class="grid-bg"></div>
+    <div class="section-num">13</div>
+    <div class="label anim-up">Productivity</div>
+    <h2 class="anim-up anim-delay-1">Essential Shortcuts</h2>
+    <p class="anim-up anim-delay-2">Linear was designed to be keyboard-driven. Mastering these shortcuts eliminates daily friction.</p>
+
+    <div class="shortcuts anim-up anim-delay-3">
+      <div class="sc-item"><span class="sc-desc">Create new issue</span><div class="sc-keys"><kbd>C</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Open global search</span><div class="sc-keys"><kbd>⌘</kbd><kbd>K</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Go to My Issues</span><div class="sc-keys"><kbd>G</kbd><kbd>M</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Go to Triage</span><div class="sc-keys"><kbd>G</kbd><kbd>T</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Change issue status</span><div class="sc-keys"><kbd>S</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Change priority</span><div class="sc-keys"><kbd>P</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Assign assignee</span><div class="sc-keys"><kbd>A</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Add label</span><div class="sc-keys"><kbd>L</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Add estimate</span><div class="sc-keys"><kbd>E</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Copy issue link</span><div class="sc-keys"><kbd>⌘</kbd><kbd>.</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Go to Inbox</span><div class="sc-keys"><kbd>G</kbd><kbd>I</kbd></div></div>
+      <div class="sc-item"><span class="sc-desc">Select multiple</span><div class="sc-keys"><kbd>⇧</kbd><kbd>Click</kbd></div></div>
+    </div>
+
+    <div style="margin-top:16px; padding:12px 18px; background:rgba(0,180,216,0.07); border-radius:8px; border:1px solid rgba(0,180,216,0.15);" class="anim-up anim-delay-4">
+      <p style="font-size:0.82rem; color:var(--muted);">💡 Press <kbd>?</kbd> anywhere in Linear to see all available shortcuts in the current context.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 14 — BEST PRACTICES / WRAP-UP
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-final">
+    <div class="grid-bg"></div>
+    <div class="section-num">14</div>
+
+    <div class="two-col">
+      <div>
+        <div class="label anim-up">Summary</div>
+        <h2 class="anim-up anim-delay-1">Daily best<br>practices</h2>
+        <div class="divider anim-up anim-delay-2"></div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;" class="anim-up anim-delay-3">
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px; background:rgba(14,61,85,0.3); border-radius:8px;">
+            <span style="color:var(--mint); flex-shrink:0;">01</span>
+            <p style="font-size:0.83rem; margin:0; line-height:1.5;">Every work discussion that results in action becomes an issue — it stays out of Slack.</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px; background:rgba(14,61,85,0.3); border-radius:8px;">
+            <span style="color:var(--mint); flex-shrink:0;">02</span>
+            <p style="font-size:0.83rem; margin:0; line-height:1.5;">Issues without an estimate don't enter the cycle. No estimate = no commitment.</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px; background:rgba(14,61,85,0.3); border-radius:8px;">
+            <span style="color:var(--mint); flex-shrink:0;">03</span>
+            <p style="font-size:0.83rem; margin:0; line-height:1.5;">Weekly backlog review: old issues with no progress = Cancelled or reprioritize.</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px; background:rgba(14,61,85,0.3); border-radius:8px;">
+            <span style="color:var(--mint); flex-shrink:0;">04</span>
+            <p style="font-size:0.83rem; margin:0; line-height:1.5;">If an issue hits 13+ pts in estimate, break it down before accepting into the cycle.</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px; background:rgba(14,61,85,0.3); border-radius:8px;">
+            <span style="color:var(--mint); flex-shrink:0;">05</span>
+            <p style="font-size:0.83rem; margin:0; line-height:1.5;">Incident? Create the issue with Bug + Urgent label and jump straight into the active cycle.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up anim-delay-3" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="padding:32px; background:linear-gradient(135deg, rgba(0,126,167,0.2), rgba(0,212,180,0.1)); border-radius:16px; border:1px solid rgba(0,180,216,0.25); text-align:center;">
+          <div style="font-size:3rem; margin-bottom:16px;">🚀</div>
+          <h3 style="font-size:1.1rem; margin-bottom:12px;">Dúvidas & Colaboração</h3>
+          <p style="font-size:0.85rem; color:var(--muted);">Team's Slack channel for Linear questions. Improvement suggestions for this playbook are welcome — open an issue with label <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint); font-size:11px;">Documentation</span>.</p>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div style="font-family:'Space Mono',monospace; font-size:10px; color:var(--dim); letter-spacing:0.1em; margin-bottom:8px;">SECTIONS COVERED</div>
+          <div class="tags">
+            <span class="tag tag-blue">Hierarchy</span>
+            <span class="tag tag-blue">Initiatives</span>
+            <span class="tag tag-blue">Projects</span>
+            <span class="tag tag-mint">Milestones</span>
+            <span class="tag tag-mint">Issues</span>
+            <span class="tag tag-mint">Labels</span>
+            <span class="tag tag-yellow">Status</span>
+            <span class="tag tag-yellow">Triage</span>
+            <span class="tag tag-orange">Estimates</span>
+            <span class="tag tag-orange">Cycles</span>
+            <span class="tag tag-red">Incident SLA</span>
+            <span class="tag tag-dim">Integrations</span>
+            <span class="tag tag-dim">Shortcuts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /slides-container -->
+
+<!-- ── NAVIGATION ── -->
+<nav class="nav">
+  <button onclick="prevSlide()">← prev</button>
+  <div class="nav-dots" id="nav-dots"></div>
+  <span class="slide-counter" id="counter">1 / 14</span>
+  <button onclick="nextSlide()">next →</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  // Build dots
+  const dotsContainer = document.getElementById('nav-dots');
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dotsContainer.appendChild(dot);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = (n + total) % total;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+    document.getElementById('counter').textContent = `${current + 1} / ${total}`;
+    document.getElementById('progress').style.width = `${((current + 1) / total) * 100}%`;
+
+    // Re-trigger animations
+    const anims = slides[current].querySelectorAll('.anim-up');
+    anims.forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevSlide();
+  });
+
+  // Init progress
+  document.getElementById('progress').style.width = `${(1 / total) * 100}%`;
+</script>
+</body>
+</html>
