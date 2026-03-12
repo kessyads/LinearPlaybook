@@ -1152,11 +1152,177 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 07 — STATUS & WORKFLOW
+       SLIDE 07 — LABEL GROUPS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-labelgroups">
+    <div class="grid-bg"></div>
+    <div class="section-num">07</div>
+    <div class="label anim-up">Organization</div>
+    <h2 class="anim-up anim-delay-1">Label Groups — Workspace vs. Team</h2>
+    <p class="anim-up anim-delay-2">Groups are mutually exclusive sets: an issue can only have <strong style="color:var(--white)">one label per group</strong>. Use this to your advantage to ensure consistent categorization.</p>
+
+    <div class="cards cards-2 anim-up anim-delay-3" style="margin-top:24px; gap:16px;">
+      <div class="card" style="border-color:rgba(0,180,216,0.35);">
+        <div class="card-num">WORKSPACE LEVEL</div>
+        <h3 style="color:var(--cyan); margin-bottom:14px;">Across all teams</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:rgba(0,180,216,0.08); border-radius:6px; padding:10px 14px;">
+            <p style="font-size:0.8rem; color:var(--cyan); margin-bottom:4px; font-weight:600;">Issue Type</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <span class="lchip" style="background:rgba(239,71,111,0.15); color:var(--red);">Bug</span>
+              <span class="lchip" style="background:rgba(0,180,216,0.15); color:var(--cyan);">Feature Request</span>
+              <span class="lchip" style="background:rgba(255,209,102,0.15); color:var(--yellow);">Tech Debt</span>
+              <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint);">Maintenance</span>
+            </div>
+          </div>
+          <div style="background:rgba(0,180,216,0.08); border-radius:6px; padding:10px 14px;">
+            <p style="font-size:0.8rem; color:var(--cyan); margin-bottom:4px; font-weight:600;">Source</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <span class="lchip" style="background:rgba(255,107,53,0.15); color:var(--accent);">Customer</span>
+              <span class="lchip" style="background:rgba(127,179,200,0.15); color:var(--muted);">Internal</span>
+              <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint);">Experiment</span>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; margin-top:12px; color:var(--dim);">A few stable, documented groups. Only for concepts that matter across multiple teams.</p>
+      </div>
+
+      <div class="card" style="border-color:rgba(0,212,180,0.35);">
+        <div class="card-num">TEAM LEVEL</div>
+        <h3 style="color:var(--mint); margin-bottom:14px;">Internal team process</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:rgba(0,212,180,0.08); border-radius:6px; padding:10px 14px;">
+            <p style="font-size:0.8rem; color:var(--mint); margin-bottom:4px; font-weight:600;">QA State</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <span class="lchip" style="background:rgba(255,209,102,0.15); color:var(--yellow);">Needs QA</span>
+              <span class="lchip" style="background:rgba(0,180,216,0.15); color:var(--cyan);">In QA</span>
+              <span class="lchip" style="background:rgba(0,212,180,0.15); color:var(--mint);">From QA</span>
+            </div>
+          </div>
+          <div style="background:rgba(0,212,180,0.08); border-radius:6px; padding:10px 14px;">
+            <p style="font-size:0.8rem; color:var(--mint); margin-bottom:4px; font-weight:600;">Request Channel</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <span class="lchip" style="background:rgba(255,107,53,0.15); color:var(--accent);">From Support</span>
+              <span class="lchip" style="background:rgba(127,179,200,0.15); color:var(--muted);">From CS</span>
+              <span class="lchip" style="background:rgba(255,209,102,0.15); color:var(--yellow);">From Sales</span>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; margin-top:12px; color:var(--dim);">Labels like Escalation and Spike belong here. Never replicate existing statuses or priorities.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; padding:14px 20px; background:rgba(0,180,216,0.07); border-radius:8px; border:1px solid rgba(0,180,216,0.2);" class="anim-up anim-delay-4">
+      <p style="font-size:0.85rem; color:var(--muted);">🎯 <strong style="color:var(--white)">Rule of thumb:</strong> <span style="color:var(--cyan)">"What it is?"</span> → Use group (exclusive). <span style="color:var(--mint)">"Which ones apply?"</span> → use independent labels.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 08 — LABEL ANTI-PATTERNS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-labelanti">
+    <div class="grid-bg"></div>
+    <div class="section-num">08</div>
+    <div class="label anim-up">Cautions</div>
+    <h2 class="anim-up anim-delay-1">Labels Anti-patterns</h2>
+    <p class="anim-up anim-delay-2">These patterns lead to an accumulation of useless labels, ambiguity, and a loss of trust in the system. Avoid them.</p>
+
+    <div class="cards cards-2 anim-up anim-delay-3" style="margin-top:24px; gap:14px;">
+      <div class="card" style="border-color:rgba(239,71,111,0.3); background:rgba(239,71,111,0.05);">
+        <div style="font-size:1.4rem; margin-bottom:10px;">🚫</div>
+        <h3 style="color:var(--red);">Second status system</h3>
+        <p style="font-size:0.875rem;">Create groups that mirror the workflow: <em>Todo → In Progress → In Review → Done</em>. Use the <strong style="color:var(--white)">native statuses</strong> from Linear to that.</p>
+      </div>
+
+      <div class="card" style="border-color:rgba(239,71,111,0.3); background:rgba(239,71,111,0.05);">
+        <div style="font-size:1.4rem; margin-bottom:10px;">🚫</div>
+        <h3 style="color:var(--red);">Duplicating core fields</h3>
+        <p style="font-size:0.875rem;">Labels <em>P0, P1, P2</em> when the <strong style="color:var(--white)">Priority</strong> field already exists. Team labels when <strong style="color:var(--white)">Team</strong> already defines ownership.</p>
+      </div>
+
+      <div class="card" style="border-color:rgba(255,107,53,0.3); background:rgba(255,107,53,0.05);">
+        <div style="font-size:1.4rem; margin-bottom:10px;">⚠️</div>
+        <h3 style="color:var(--accent);">Uncontrolled creation</h3>
+        <p style="font-size:0.875rem;">Allowing anyone to create workspace labels without a convention. Result: overlapping, ambiguous labels with no consistent use.</p>
+      </div>
+
+      <div class="card" style="border-color:rgba(255,107,53,0.3); background:rgba(255,107,53,0.05);">
+        <div style="font-size:1.4rem; margin-bottom:10px;">⚠️</div>
+        <h3 style="color:var(--accent);">Speculative over-engineering</h3>
+        <p style="font-size:0.875rem;">Creating labels for metrics we "might need someday." If there is no filter, view, or Insight already using it — do not create it.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; padding:14px 20px; background:rgba(0,212,180,0.07); border-radius:8px; border:1px solid rgba(0,212,180,0.2);" class="anim-up anim-delay-4">
+      <p style="font-size:0.85rem; color:var(--muted);">✅ <strong style="color:var(--white)">Before creating a label, ask:</strong> are we actually going to <span style="color:var(--mint)">filter, route, or report</span> on this? If not, do not create it.</p>
+    </div>
+  </div>
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 09 — LABEL HYGIENE
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-labelhygiene">
+    <div class="grid-bg"></div>
+    <div class="section-num">09</div>
+    <div class="label anim-up">Maintenance</div>
+    <h2 class="anim-up anim-delay-1">Label Hygiene</h2>
+    <p class="anim-up anim-delay-2">Every label system drifts without maintenance. Plan light, regular reviews to keep the system healthy.</p>
+
+    <div class="cards cards-2 anim-up anim-delay-3" style="margin-top:24px; gap:14px;">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <span style="font-family:'Space Mono',monospace; font-size:11px; color:var(--cyan); background:rgba(0,180,216,0.15); padding:3px 8px; border-radius:4px;">QUARTERLY</span>
+          <h3 style="margin-bottom:0;">Quarterly review</h3>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            <span style="color:var(--cyan); margin-top:1px;">→</span>
+            <p style="font-size:0.85rem;">Merge near-duplicates (e.g. <em>Bug</em> vs <em>Bugs</em>)</p>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            <span style="color:var(--cyan); margin-top:1px;">→</span>
+            <p style="font-size:0.85rem;">Standardize names (<em>Backend</em>, not <em>Back-end / backend / BE</em>)</p>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            <span style="color:var(--cyan); margin-top:1px;">→</span>
+            <p style="font-size:0.85rem;">Remove single-use labels that never became part of the workflow</p>
+          </div>
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            <span style="color:var(--cyan); margin-top:1px;">→</span>
+            <p style="font-size:0.85rem;">Review scope: promote to workspace or move down to team</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card" style="border-color:rgba(255,209,102,0.25);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <span style="font-size:1.1rem;">📦</span>
+            <h3 style="margin-bottom:0; color:var(--yellow);">Archive, do not delete</h3>
+          </div>
+          <p style="font-size:0.85rem;">Archived labels keep their historical value — they remain visible in old issues and continue working in filters and Insights. Use delete only for labels that were never used.</p>
+        </div>
+
+        <div class="card" style="border-color:rgba(0,212,180,0.25);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <span style="font-size:1.1rem;">📝</span>
+            <h3 style="margin-bottom:0; color:var(--mint);">Add descriptions</h3>
+          </div>
+          <p style="font-size:0.85rem;">For important labels, document: <em>when to use</em> and <em>when NOT to use</em>. This keeps consistency as the team grows.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; padding:14px 20px; background:rgba(0,180,216,0.07); border-radius:8px; border:1px solid rgba(0,180,216,0.2);" class="anim-up anim-delay-4">
+      <p style="font-size:0.85rem; color:var(--muted);">🗓️ <strong style="color:var(--white)">Rollout checklist:</strong> define 3–7 workspace groups → create team-level groups → configure templates → build views/Insights → schedule a quarterly review.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 10 — STATUS & WORKFLOW
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-status">
     <div class="grid-bg"></div>
-    <div class="section-num">07</div>
+    <div class="section-num">10</div>
     <div class="label anim-up">Workflow</div>
     <h2 class="anim-up anim-delay-1">Status & Workflow</h2>
     <p class="anim-up anim-delay-2">The workflow defines the lifecycle of an issue. Respecting statuses ensures traceability and real visibility of progress.</p>
@@ -1215,11 +1381,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 08 — TRIAGE
+       SLIDE 11 — TRIAGE
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-triage">
     <div class="grid-bg"></div>
-    <div class="section-num">08</div>
+    <div class="section-num">11</div>
     <div class="two-col">
       <div>
         <div class="label anim-up">Team Protection</div>
@@ -1289,11 +1455,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 09 — ESTIMATES (FIBONACCI)
+       SLIDE 12 — ESTIMATES (FIBONACCI)
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-estimates">
     <div class="grid-bg"></div>
-    <div class="section-num">09</div>
+    <div class="section-num">12</div>
     <div class="label anim-up">Story Points</div>
     <h2 class="anim-up anim-delay-1">Estimates with Fibonacci</h2>
     <p class="anim-up anim-delay-2">We use Fibonacci to estimate effort — not time. The larger the number, the greater the uncertainty. If an issue feels like a 13 or 21, it should probably be broken into sub-issues.</p>
@@ -1346,11 +1512,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 10 — CYCLES
+       SLIDE 13 — CYCLES
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-cycles">
     <div class="grid-bg"></div>
-    <div class="section-num">10</div>
+    <div class="section-num">13</div>
     <div class="label anim-up">Sprints in Linear</div>
     <h2 class="anim-up anim-delay-1">Cycles — 2 Weeks</h2>
     <p class="anim-up anim-delay-2">Cycles are our sprints. Each cycle lasts <strong style="color:var(--white)">2 weeks</strong> and represents the team's commitment to a set of issues. What doesn't finish can be carried over to the next cycle.</p>
@@ -1393,11 +1559,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 11 — INCIDENT SLA
+       SLIDE 14 — INCIDENT SLA
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-sla">
     <div class="grid-bg"></div>
-    <div class="section-num">11</div>
+    <div class="section-num">14</div>
     <div class="label anim-up" style="color:var(--red)">Incident Response</div>
     <h2 class="anim-up anim-delay-1">Incident SLA <span style="font-size:0.6em; color:var(--accent)">⚠ proposed</span></h2>
     <p class="anim-up anim-delay-2">SLA in Linear applies <strong style="color:var(--white)">exclusively to incidents</strong>. Regular product issues have no SLA — they are prioritized via cycle. The model below is a <strong style="color:var(--accent)">proposed adoption</strong> for the team.</p>
@@ -1441,11 +1607,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 12 — INTEGRATIONS
+       SLIDE 15 — INTEGRATIONS
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-integrations">
     <div class="grid-bg"></div>
-    <div class="section-num">12</div>
+    <div class="section-num">15</div>
     <div class="label anim-up">Ecosystem</div>
     <h2 class="anim-up anim-delay-1">Active Integrations</h2>
     <p class="anim-up anim-delay-2">Linear integrates with our development stack, automating issue updates and reducing manual work.</p>
@@ -1491,11 +1657,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 13 — SHORTCUTS
+       SLIDE 16 — SHORTCUTS
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-shortcuts">
     <div class="grid-bg"></div>
-    <div class="section-num">13</div>
+    <div class="section-num">16</div>
     <div class="label anim-up">Productivity</div>
     <h2 class="anim-up anim-delay-1">Essential Shortcuts</h2>
     <p class="anim-up anim-delay-2">Linear was designed to be keyboard-driven. Mastering these shortcuts eliminates daily friction.</p>
@@ -1521,11 +1687,11 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════
-       SLIDE 14 — BEST PRACTICES / WRAP-UP
+       SLIDE 17 — BEST PRACTICES / WRAP-UP
   ══════════════════════════════════════════════════════════ -->
   <div class="slide" id="slide-final">
     <div class="grid-bg"></div>
-    <div class="section-num">14</div>
+    <div class="section-num">17</div>
 
     <div class="two-col">
       <div>
@@ -1592,7 +1758,7 @@
 <nav class="nav">
   <button onclick="prevSlide()">← prev</button>
   <div class="nav-dots" id="nav-dots"></div>
-  <span class="slide-counter" id="counter">1 / 14</span>
+  <span class="slide-counter" id="counter">1 / 17</span>
   <button onclick="nextSlide()">next →</button>
 </nav>
 
